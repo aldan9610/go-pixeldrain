@@ -47,6 +47,7 @@ func main() {
 			listCommand(),
 			deleteCommand(),
 			userCommand(),
+			mcpCommand(),
 		},
 	}
 	if err := cmd.Run(context.Background(), os.Args); err != nil {

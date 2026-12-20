@@ -1,8 +1,8 @@
 # go-pixeldrain
 
-`pd` is a command-line tool for [Pixeldrain](https://pixeldrain.com): upload,
-download and manage files and albums straight from your terminal, shell
-scripts and pipelines.
+`pd` is a command-line tool and MCP server for [Pixeldrain](https://pixeldrain.com):
+upload, download and manage files and albums straight from your terminal,
+shell scripts, pipelines and AI assistants.
 
 This is a **clean-room implementation** of the `pd` command: it was written
 from scratch against the [public Pixeldrain API documentation](https://pixeldrain.com/api)
@@ -106,6 +106,43 @@ $ pd user                                    # account info for the API key
 ```console
 $ export PIXELDRAIN_BASE_URL="http://127.0.0.1:8765/api"
 ```
+
+## MCP server
+
+`pd mcp` runs a [Model Context Protocol](https://modelcontextprotocol.io)
+server over stdio, so MCP clients (Claude Desktop, Claude Code, VS Code,
+Cursor, …) can manage Pixeldrain files directly. Add to your client's
+configuration:
+
+```json
+{
+  "mcpServers": {
+    "pixeldrain": {
+      "command": "pd",
+      "args": ["--api-key", "YOUR_API_KEY", "mcp"]
+    }
+  }
+}
+```
+
+(The key can also come from the `PIXELDRAIN_API_KEY` environment variable of
+the server process.)
+
+Available tools:
+
+| Tool          | What it does                                                        |
+| ------------- | ------------------------------------------------------------------- |
+| `upload_file` | Upload a local file; optional custom display name; returns the link |
+| `download`    | Download a file (or a whole album with `all=true`) to a directory   |
+| `file_info`   | Metadata of a file: size, mime, dates, downloads, availability…     |
+| `list_album`  | Files of an album with names, sizes and links                       |
+| `create_album`| Group existing file IDs into a new album                            |
+| `delete_file` | Delete a file owned by the key's account (cannot be undone)         |
+| `user_info`   | Account info tied to the API key                                    |
+
+Every tool returns both plain-text JSON (for text-only clients) and
+structured output. Errors are reported as MCP tool errors (`isError`), never
+as crashes.
 
 ## Exit codes
 
